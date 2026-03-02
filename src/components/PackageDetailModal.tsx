@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Hotel, Plane, Bus, MapPin, Star, Utensils, RotateCcw, Clock } from "lucide-react";
+import { Hotel, Plane, Bus, MapPin, Star, Utensils, RotateCcw, Clock, Globe } from "lucide-react";
 
 interface PackageDetailModalProps {
   pkg: any;
@@ -14,9 +14,11 @@ interface PackageDetailModalProps {
 
 const PackageDetailModal = ({ pkg, onClose, onBook }: PackageDetailModalProps) => {
   const [hotels, setHotels] = useState<any[]>([]);
+  const [places, setPlaces] = useState<any[]>([]);
   const [flights, setFlights] = useState<any[]>([]);
   const [buses, setBuses] = useState<any[]>([]);
   const [city, setCity] = useState<any>(null);
+  const [routes, setRoutes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,26 +26,34 @@ const PackageDetailModal = ({ pkg, onClose, onBook }: PackageDetailModalProps) =
       setLoading(true);
       const cityId = pkg.destination_city_id;
 
-      const [cityRes, hotelsRes, flightsRes, busesRes] = await Promise.all([
+      const [cityRes, linkedHotelsRes, linkedPlacesRes, flightsRes, busesRes, routesRes] = await Promise.all([
         supabase.from("cities").select("*, countries:country_id(name, country_image_url)").eq("id", cityId).maybeSingle(),
-        supabase.from("hotels").select("*").eq("city_id", cityId).order("star_rating", { ascending: false }).limit(4),
+        // Fetch linked hotels via package_hotels join table
+        supabase.from("package_hotels").select("hotel_id, hotels:hotel_id(*)").eq("package_id", pkg.id),
+        // Fetch linked places via package_places join table
+        supabase.from("package_places").select("place_id, places:place_id(*)").eq("package_id", pkg.id),
         supabase.from("flights").select("*").eq("city_id", cityId).limit(3),
         supabase.from("buses").select("*").eq("city_id", cityId).limit(3),
+        // Fetch routes for multi-country packages
+        supabase.from("package_routes").select("*, cities:city_id(name, city_image_url)").eq("package_id", pkg.id).order("day_order"),
       ]);
 
       setCity(cityRes.data);
-      setHotels(hotelsRes.data || []);
+      setHotels((linkedHotelsRes.data || []).map((h: any) => h.hotels).filter(Boolean));
+      setPlaces((linkedPlacesRes.data || []).map((p: any) => p.places).filter(Boolean));
       setFlights(flightsRes.data || []);
       setBuses(busesRes.data || []);
+      setRoutes(routesRes.data || []);
       setLoading(false);
     };
     fetchDetails();
-  }, [pkg.destination_city_id]);
+  }, [pkg.destination_city_id, pkg.id]);
 
   const typeColors: Record<string, string> = {
     GROUP: "bg-ocean text-ocean-foreground",
     INDIVIDUAL: "bg-primary text-primary-foreground",
     FAMILY: "bg-gold text-gold-foreground",
+    MULTI_COUNTRY: "bg-destructive text-destructive-foreground",
   };
 
   return (
@@ -71,7 +81,9 @@ const PackageDetailModal = ({ pkg, onClose, onBook }: PackageDetailModalProps) =
           {/* Quick info */}
           <div className="flex flex-wrap gap-2">
             <span className={`text-xs px-3 py-1 rounded-full font-medium ${typeColors[pkg.package_type] || ""}`}>
-              {pkg.package_type}
+              {pkg.package_type === "MULTI_COUNTRY" ? (
+                <span className="flex items-center gap-1"><Globe className="h-3 w-3" />Multi-Country</span>
+              ) : pkg.package_type}
             </span>
             <Badge variant="outline" className="gap-1"><Clock className="h-3 w-3" />{pkg.package_duration_nights} nights</Badge>
             {pkg.includes_hotel && <Badge variant="outline" className="gap-1"><Hotel className="h-3 w-3" />Hotel</Badge>}
@@ -82,35 +94,51 @@ const PackageDetailModal = ({ pkg, onClose, onBook }: PackageDetailModalProps) =
 
           <p className="text-muted-foreground">{pkg.description}</p>
 
-          {/* Places to visit */}
-          {(pkg.included_place_names as string[])?.length > 0 && (
-            <div>
-              <h3 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-primary" /> Places to Visit
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {(pkg.included_place_names as string[]).map((place: string) => (
-                  <Badge key={place} variant="secondary" className="text-xs">{place}</Badge>
-                ))}
-              </div>
-            </div>
-          )}
-
           {loading ? (
             <div className="text-center py-4 text-muted-foreground">Loading details...</div>
           ) : (
             <>
+              {/* Multi-country routes */}
+              {routes.length > 0 && (
+                <div>
+                  <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                    <Globe className="h-4 w-4 text-primary" /> Route Itinerary
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {routes.map((r: any) => (
+                      <Badge key={r.id} variant="secondary" className="text-xs">
+                        Day {r.day_order}: {(r.cities as any)?.name}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Places to visit */}
+              {places.length > 0 && (
+                <div>
+                  <h3 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-primary" /> Places to Visit
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {places.map((place: any) => (
+                      <Badge key={place.id} variant="secondary" className="text-xs">{place.name}</Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Hotels */}
               {hotels.length > 0 && (
                 <div>
                   <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                    <Hotel className="h-4 w-4 text-primary" /> Available Hotels
+                    <Hotel className="h-4 w-4 text-primary" /> Included Hotels
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {hotels.map(h => (
+                    {hotels.map((h: any) => (
                       <Card key={h.id} className="border-0 shadow-sm overflow-hidden">
                         <div className="h-24">
-                          <img src={h.image_url} alt={h.name} className="w-full h-full object-cover" />
+                          <img src={h.image_url || "/placeholder.svg"} alt={h.name} className="w-full h-full object-cover" />
                         </div>
                         <CardContent className="p-3">
                           <div className="flex justify-between items-start">
@@ -138,9 +166,6 @@ const PackageDetailModal = ({ pkg, onClose, onBook }: PackageDetailModalProps) =
                   <div className="space-y-2">
                     {flights.map(f => (
                       <div key={f.id} className="flex items-center gap-3 p-3 rounded-lg bg-accent">
-                        {f.airline_logo_url && (
-                          <img src={f.airline_logo_url} alt={f.airline} className="h-6 bg-white rounded px-1" onError={e => (e.currentTarget.style.display = 'none')} />
-                        )}
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
                             <span className="font-mono text-sm font-medium">{f.flight_code}</span>
@@ -163,9 +188,6 @@ const PackageDetailModal = ({ pkg, onClose, onBook }: PackageDetailModalProps) =
                   <div className="space-y-2">
                     {buses.map(b => (
                       <div key={b.id} className="flex items-center gap-3 p-3 rounded-lg bg-accent">
-                        {b.bus_logo_url && (
-                          <img src={b.bus_logo_url} alt={b.operator} className="h-6 bg-white rounded px-1" onError={e => (e.currentTarget.style.display = 'none')} />
-                        )}
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
                             <span className="font-mono text-sm font-medium">{b.bus_code}</span>
