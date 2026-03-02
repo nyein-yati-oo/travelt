@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      airlines: {
+        Row: {
+          id: string
+          logo_path: string | null
+          name: string
+          slug: string
+        }
+        Insert: {
+          id?: string
+          logo_path?: string | null
+          name: string
+          slug: string
+        }
+        Update: {
+          id?: string
+          logo_path?: string | null
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           adults: number
@@ -134,6 +155,39 @@ export type Database = {
           },
         ]
       }
+      bus_buslines: {
+        Row: {
+          bus_id: string
+          busline_id: string
+          id: string
+        }
+        Insert: {
+          bus_id: string
+          busline_id: string
+          id?: string
+        }
+        Update: {
+          bus_id?: string
+          busline_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bus_buslines_bus_id_fkey"
+            columns: ["bus_id"]
+            isOneToOne: false
+            referencedRelation: "buses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bus_buslines_busline_id_fkey"
+            columns: ["busline_id"]
+            isOneToOne: false
+            referencedRelation: "buslines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       buses: {
         Row: {
           arrive_time: string
@@ -203,6 +257,27 @@ export type Database = {
           },
         ]
       }
+      buslines: {
+        Row: {
+          id: string
+          logo_path: string | null
+          name: string
+          slug: string
+        }
+        Insert: {
+          id?: string
+          logo_path?: string | null
+          name: string
+          slug: string
+        }
+        Update: {
+          id?: string
+          logo_path?: string | null
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
       cancellation_requests: {
         Row: {
           admin_note: string | null
@@ -260,18 +335,21 @@ export type Database = {
           country_id: string
           id: string
           name: string
+          slug: string | null
         }
         Insert: {
           city_image_url?: string | null
           country_id: string
           id?: string
           name: string
+          slug?: string | null
         }
         Update: {
           city_image_url?: string | null
           country_id?: string
           id?: string
           name?: string
+          slug?: string | null
         }
         Relationships: [
           {
@@ -288,18 +366,54 @@ export type Database = {
           country_image_url: string | null
           id: string
           name: string
+          slug: string | null
         }
         Insert: {
           country_image_url?: string | null
           id?: string
           name: string
+          slug?: string | null
         }
         Update: {
           country_image_url?: string | null
           id?: string
           name?: string
+          slug?: string | null
         }
         Relationships: []
+      }
+      flight_airlines: {
+        Row: {
+          airline_id: string
+          flight_id: string
+          id: string
+        }
+        Insert: {
+          airline_id: string
+          flight_id: string
+          id?: string
+        }
+        Update: {
+          airline_id?: string
+          flight_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flight_airlines_airline_id_fkey"
+            columns: ["airline_id"]
+            isOneToOne: false
+            referencedRelation: "airlines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "flight_airlines_flight_id_fkey"
+            columns: ["flight_id"]
+            isOneToOne: false
+            referencedRelation: "flights"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       flights: {
         Row: {
@@ -382,11 +496,13 @@ export type Database = {
           available_rooms: number
           city_id: string
           created_at: string | null
+          description: string | null
           id: string
           image_url: string
           max_guests: number
           name: string
           price_per_night: number
+          slug: string | null
           star_rating: number
         }
         Insert: {
@@ -394,11 +510,13 @@ export type Database = {
           available_rooms?: number
           city_id: string
           created_at?: string | null
+          description?: string | null
           id?: string
           image_url: string
           max_guests: number
           name: string
           price_per_night: number
+          slug?: string | null
           star_rating: number
         }
         Update: {
@@ -406,11 +524,13 @@ export type Database = {
           available_rooms?: number
           city_id?: string
           created_at?: string | null
+          description?: string | null
           id?: string
           image_url?: string
           max_guests?: number
           name?: string
           price_per_night?: number
+          slug?: string | null
           star_rating?: number
         }
         Relationships: [
@@ -452,9 +572,182 @@ export type Database = {
           },
         ]
       }
+      offers: {
+        Row: {
+          code: string
+          id: string
+          points_cost: number
+          type: string
+          value: number
+        }
+        Insert: {
+          code: string
+          id?: string
+          points_cost?: number
+          type: string
+          value?: number
+        }
+        Update: {
+          code?: string
+          id?: string
+          points_cost?: number
+          type?: string
+          value?: number
+        }
+        Relationships: []
+      }
+      package_hotels: {
+        Row: {
+          hotel_id: string
+          id: string
+          package_id: string
+        }
+        Insert: {
+          hotel_id: string
+          id?: string
+          package_id: string
+        }
+        Update: {
+          hotel_id?: string
+          id?: string
+          package_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_hotels_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_hotels_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      package_places: {
+        Row: {
+          id: string
+          package_id: string
+          place_id: string
+        }
+        Insert: {
+          id?: string
+          package_id: string
+          place_id: string
+        }
+        Update: {
+          id?: string
+          package_id?: string
+          place_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_places_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_places_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      package_routes: {
+        Row: {
+          city_id: string
+          day_order: number
+          id: string
+          package_id: string
+        }
+        Insert: {
+          city_id: string
+          day_order: number
+          id?: string
+          package_id: string
+        }
+        Update: {
+          city_id?: string
+          day_order?: number
+          id?: string
+          package_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_routes_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_routes_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      package_transport_options: {
+        Row: {
+          bus_id: string | null
+          flight_id: string | null
+          id: string
+          package_id: string
+          transport_type: string
+        }
+        Insert: {
+          bus_id?: string | null
+          flight_id?: string | null
+          id?: string
+          package_id: string
+          transport_type: string
+        }
+        Update: {
+          bus_id?: string | null
+          flight_id?: string | null
+          id?: string
+          package_id?: string
+          transport_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_transport_options_bus_id_fkey"
+            columns: ["bus_id"]
+            isOneToOne: false
+            referencedRelation: "buses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_transport_options_flight_id_fkey"
+            columns: ["flight_id"]
+            isOneToOne: false
+            referencedRelation: "flights"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_transport_options_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       packages: {
         Row: {
           base_package_fee: number | null
+          cover_photo_path: string | null
           default_bus_id: string | null
           default_flight_id: string | null
           default_transport_type: string
@@ -476,12 +769,14 @@ export type Database = {
           package_type: string
           recommended_adults: number | null
           recommended_children: number | null
+          slug: string | null
           title: string
           transport_allowed: string | null
           transportation_base: number | null
         }
         Insert: {
           base_package_fee?: number | null
+          cover_photo_path?: string | null
           default_bus_id?: string | null
           default_flight_id?: string | null
           default_transport_type?: string
@@ -503,12 +798,14 @@ export type Database = {
           package_type: string
           recommended_adults?: number | null
           recommended_children?: number | null
+          slug?: string | null
           title: string
           transport_allowed?: string | null
           transportation_base?: number | null
         }
         Update: {
           base_package_fee?: number | null
+          cover_photo_path?: string | null
           default_bus_id?: string | null
           default_flight_id?: string | null
           default_transport_type?: string
@@ -530,6 +827,7 @@ export type Database = {
           package_type?: string
           recommended_adults?: number | null
           recommended_children?: number | null
+          slug?: string | null
           title?: string
           transport_allowed?: string | null
           transportation_base?: number | null
@@ -538,6 +836,41 @@ export type Database = {
           {
             foreignKeyName: "packages_destination_city_id_fkey"
             columns: ["destination_city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      places: {
+        Row: {
+          city_id: string
+          description: string | null
+          id: string
+          name: string
+          photo_path: string | null
+          slug: string
+        }
+        Insert: {
+          city_id: string
+          description?: string | null
+          id?: string
+          name: string
+          photo_path?: string | null
+          slug: string
+        }
+        Update: {
+          city_id?: string
+          description?: string | null
+          id?: string
+          name?: string
+          photo_path?: string | null
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "places_city_id_fkey"
+            columns: ["city_id"]
             isOneToOne: false
             referencedRelation: "cities"
             referencedColumns: ["id"]
