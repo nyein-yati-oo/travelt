@@ -52,6 +52,7 @@ const MyBookingsTab = ({ userId }: MyBookingsTabProps) => {
   useEffect(() => { fetchBookings(); }, [userId]);
 
   const canCancel = (b: any) => b.status === "CONFIRMED" || b.status === "PAID";
+  const isPendingCancel = (b: any) => b.status === "CANCEL_REQUESTED";
 
   const handleCancelRequest = async () => {
     if (!cancelDialog || !cancelReason.trim()) {
@@ -154,6 +155,9 @@ const MyBookingsTab = ({ userId }: MyBookingsTabProps) => {
                           <Button size="sm" variant="destructive" onClick={() => setCancelDialog(b)}>
                             Cancel
                           </Button>
+                        )}
+                        {isPendingCancel(b) && (
+                          <span className="text-xs text-muted-foreground italic">Pending...</span>
                         )}
                       </TableCell>
                     </TableRow>

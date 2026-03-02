@@ -132,6 +132,8 @@ const AdminDashboard = () => {
     }
     if (action === "APPROVED") {
       await supabase.from("bookings").update({ status: "CANCELED" }).eq("id", bookingId);
+    } else if (action === "REJECTED") {
+      await supabase.from("bookings").update({ status: "CONFIRMED" }).eq("id", bookingId);
     }
     toast({ title: action === "APPROVED" ? "Cancellation Approved" : "Request Rejected" });
     fetchData();
