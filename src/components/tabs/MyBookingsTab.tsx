@@ -60,6 +60,21 @@ const MyBookingsTab = ({ userId }: MyBookingsTabProps) => {
       return;
     }
 
+    // Check for existing pending cancellation request
+    const { data: existing } = await supabase
+      .from("cancellation_requests")
+      .select("id")
+      .eq("booking_id", cancelDialog.id)
+      .eq("status", "PENDING")
+      .maybeSingle();
+
+    if (existing) {
+      toast({ title: "Already Requested", description: "A cancellation request is already pending for this booking.", variant: "destructive" });
+      setCancelDialog(null);
+      setCancelReason("");
+      return;
+    }
+
     const createdAt = new Date(cancelDialog.created_at);
     const now = new Date();
     const hoursDiff = (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60);
