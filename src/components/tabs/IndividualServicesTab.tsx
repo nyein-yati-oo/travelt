@@ -113,8 +113,8 @@ const IndividualServicesTab = ({ userId }: IndividualServicesTabProps) => {
       .eq("city_id", selectedCity)
       .gte("seats_available", flightAdults + flightChildren)
       .gte("depart_time", `${flightDate}T00:00:00`)
-      .lte("depart_time", `${flightDate}T23:59:59`)
-      .order("depart_time");
+      .order("depart_time")
+      .limit(50);
 
     if (flightFromCity !== "all") {
       query = query.eq("from_city", flightFromCity);
@@ -159,8 +159,8 @@ const IndividualServicesTab = ({ userId }: IndividualServicesTabProps) => {
       .eq("city_id", selectedCity)
       .gte("seats_available", busAdults + busChildren)
       .gte("depart_time", `${busDate}T00:00:00`)
-      .lte("depart_time", `${busDate}T23:59:59`)
-      .order("depart_time");
+      .order("depart_time")
+      .limit(50);
 
     if (busFromCity !== "all") {
       query = query.eq("from_city", busFromCity);
