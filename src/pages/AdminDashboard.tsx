@@ -238,12 +238,13 @@ const AdminDashboard = () => {
               <CardContent>
                 <div className="overflow-x-auto">
                   <Table>
-                    <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>City</TableHead><TableHead>Stars</TableHead><TableHead>Price/Night</TableHead><TableHead>Rooms</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
+                    <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>City</TableHead><TableHead>Image</TableHead><TableHead>Stars</TableHead><TableHead>Price/Night</TableHead><TableHead>Rooms</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
                     <TableBody>
                       {hotels.map(h => (
                         <TableRow key={h.id}>
                           <TableCell>{h.name}</TableCell>
                           <TableCell>{(h.cities as any)?.name}</TableCell>
+                          <TableCell>{h.image_url && <img src={h.image_url} className="h-10 w-16 object-cover rounded" />}</TableCell>
                           <TableCell>{"⭐".repeat(h.star_rating)}</TableCell>
                           <TableCell>${Number(h.price_per_night)}</TableCell>
                           <TableCell>{h.available_rooms}</TableCell>

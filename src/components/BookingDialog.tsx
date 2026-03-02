@@ -44,18 +44,24 @@ const BookingDialog = ({ pkg, userId, type, onClose, prefillAdults, prefillChild
   useEffect(() => {
     const fetchTransport = async () => {
       const cityId = pkg.destination_city_id;
-      const city = await supabase.from("cities").select("*, countries:country_id(id)").eq("id", cityId).maybeSingle();
+      const city = await supabase.from("cities").select("*, countries:country_id(id, name)").eq("id", cityId).maybeSingle();
       if (!city.data) return;
 
+      const countryId = (city.data.countries as any)?.id || city.data.country_id;
+
       if (transport === "FLIGHT") {
+        // Get flights that go TO this city or are country-level flights for this country
         const { data } = await supabase.from("flights").select("*")
-          .or(`city_id.eq.${cityId},and(country_id.eq.${city.data.country_id},type.eq.COUNTRY_FLIGHT)`)
-          .gte("seats_available", adults + children);
+          .or(`city_id.eq.${cityId},and(country_id.eq.${countryId},type.eq.COUNTRY_FLIGHT)`)
+          .gte("seats_available", adults + children)
+          .order("depart_time");
         setTransportOptions(data || []);
       } else {
+        // Get buses that go TO this city
         const { data } = await supabase.from("buses").select("*")
           .eq("city_id", cityId)
-          .gte("seats_available", adults + children);
+          .gte("seats_available", adults + children)
+          .order("depart_time");
         setTransportOptions(data || []);
       }
       setSelectedTransportId("");
