@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plane, Hotel, MapPin, Users } from "lucide-react";
@@ -17,10 +18,18 @@ const services = [
 const Landing = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const [destinations, setDestinations] = useState<any[]>([]);
 
   useEffect(() => {
     if (!loading && user) navigate("/home");
   }, [user, loading, navigate]);
+
+  useEffect(() => {
+    // Fetch featured countries with images
+    supabase.from("countries").select("id, name, country_image_url, slug").order("name").limit(8).then(({ data }) => {
+      if (data) setDestinations(data);
+    });
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -50,6 +59,28 @@ const Landing = () => {
           </div>
         </div>
       </section>
+
+      {/* Featured Destinations */}
+      {destinations.length > 0 && (
+        <section className="container mx-auto px-4 py-16">
+          <h2 className="text-3xl font-bold text-center text-primary mb-12">Featured Destinations</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {destinations.map((d) => (
+              <div key={d.id} className="relative group rounded-xl overflow-hidden h-48 shadow-card hover:shadow-elevated transition-shadow cursor-pointer">
+                <img
+                  src={d.country_image_url || "/placeholder.svg"}
+                  alt={d.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <div className="absolute bottom-3 left-3 text-white">
+                  <p className="font-semibold text-lg">{d.name}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Services */}
       <section className="container mx-auto px-4 py-16">
