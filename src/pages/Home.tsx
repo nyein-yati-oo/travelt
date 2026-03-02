@@ -4,12 +4,13 @@ import { useRole } from "@/hooks/useRole";
 import { signOut } from "@/lib/booking-utils";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Settings, Trophy, LogOut, Compass, Search } from "lucide-react";
+import { User, Package, Settings, Trophy, LogOut, Search, ClipboardList } from "lucide-react";
 import ProfileTab from "@/components/tabs/ProfileTab";
 import PackagesTab from "@/components/tabs/PackagesTab";
 import CustomizeTab from "@/components/tabs/CustomizeTab";
 import VoyagerClubTab from "@/components/tabs/VoyagerClubTab";
 import IndividualServicesTab from "@/components/tabs/IndividualServicesTab";
+import MyBookingsTab from "@/components/tabs/MyBookingsTab";
 import logo from "@/assets/logo.jpg";
 
 const Home = () => {
@@ -58,10 +59,14 @@ const Home = () => {
 
       <main className="container mx-auto px-4 py-6">
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 max-w-2xl mx-auto">
+          <TabsList className="grid w-full grid-cols-6 max-w-3xl mx-auto">
             <TabsTrigger value="profile" className="gap-1.5">
               <User className="h-4 w-4" />
               <span className="hidden sm:inline">Profile</span>
+            </TabsTrigger>
+            <TabsTrigger value="bookings" className="gap-1.5">
+              <ClipboardList className="h-4 w-4" />
+              <span className="hidden sm:inline">Bookings</span>
             </TabsTrigger>
             <TabsTrigger value="packages" className="gap-1.5">
               <Package className="h-4 w-4" />
@@ -82,6 +87,7 @@ const Home = () => {
           </TabsList>
 
           <TabsContent value="profile"><ProfileTab userId={user.id} /></TabsContent>
+          <TabsContent value="bookings"><MyBookingsTab userId={user.id} /></TabsContent>
           <TabsContent value="packages"><PackagesTab userId={user.id} /></TabsContent>
           <TabsContent value="customize"><CustomizeTab userId={user.id} /></TabsContent>
           <TabsContent value="services"><IndividualServicesTab userId={user.id} /></TabsContent>
