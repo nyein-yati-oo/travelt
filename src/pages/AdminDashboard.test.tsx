@@ -32,7 +32,16 @@ const configs = [
 const findSaveButton = () =>
   Array.from(document.querySelectorAll("button")).find((button) => button.textContent?.includes("Save")) as HTMLElement;
 
-const getDialogFirstInput = () => document.querySelector('[role="dialog"] input') as HTMLElement;
+const getDialogFirstInput = async () => {
+  let input: Element | null = null;
+
+  await vi.waitFor(() => {
+    input = document.querySelector('[role="dialog"] input');
+    expect(input).not.toBeNull();
+  });
+
+  return input as HTMLElement;
+};
 
 vi.mock("@/hooks/useRole", () => ({
   useRole: () => useRoleMock(),
@@ -79,7 +88,7 @@ describe("AdminDashboard", () => {
 
   const openTab = async (view: ReturnType<typeof renderWithRouter>, tab: string, rowText: string) => {
     if (tab !== "Countries") {
-      clickElement(view.getByRole("tab", { name: new RegExp(tab, "i") }));
+      clickElement(view.getByRole("tab", { name: new RegExp(tab, "i") }), { pointerDown: true });
     }
 
     expect(await view.findByText(rowText)).toBeInTheDocument();
@@ -111,7 +120,7 @@ describe("AdminDashboard", () => {
     await openTab(view, tab, rowText);
 
     clickElement(view.getByRole("button", { name: /add/i }));
-    typeValue(getDialogFirstInput(), addValue);
+    typeValue(await getDialogFirstInput(), addValue);
     clickElement(findSaveButton());
 
     await vi.waitFor(() => {
@@ -122,7 +131,7 @@ describe("AdminDashboard", () => {
     const rowButtons = row.querySelectorAll("button");
 
     clickElement(rowButtons[0] as HTMLElement);
-    typeValue(getDialogFirstInput(), editValue);
+    typeValue(await getDialogFirstInput(), editValue);
     clickElement(findSaveButton());
 
     await vi.waitFor(() => {
@@ -153,7 +162,7 @@ describe("AdminDashboard", () => {
     expect(await view.findByText("Myanmar")).toBeInTheDocument();
 
     clickElement(view.getByRole("button", { name: /add/i }));
-    typeValue(getDialogFirstInput(), "Broken Country");
+    typeValue(await getDialogFirstInput(), "Broken Country");
     clickElement(findSaveButton());
 
     await vi.waitFor(() => {
