@@ -1,22 +1,12 @@
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import ProfileTab from "./ProfileTab";
+import { clickElement, typeValue } from "@/test/dom-helpers";
 
 const { toastMock, supabaseMock } = vi.hoisted(() => ({
   toastMock: vi.fn(),
   supabaseMock: (globalThis as any).__createSupabaseMock(),
 }));
-
-const typeValue = (element: HTMLElement, value: string) => {
-  const input = element as HTMLInputElement | HTMLTextAreaElement;
-  input.value = value;
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  input.dispatchEvent(new Event("change", { bubbles: true }));
-};
-
-const clickElement = (element: HTMLElement) => {
-  element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-};
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: supabaseMock.supabase,
