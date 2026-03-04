@@ -4,7 +4,9 @@ import { vi } from "vitest";
 import ProtectedRoute from "./ProtectedRoute";
 import { renderWithRouter } from "@/test/render-helpers";
 
-const useRoleMock = vi.fn();
+const { useRoleMock } = vi.hoisted(() => ({
+  useRoleMock: vi.fn(),
+}));
 
 vi.mock("@/hooks/useRole", () => ({
   useRole: () => useRoleMock(),

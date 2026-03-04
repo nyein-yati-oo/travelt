@@ -2,14 +2,14 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import AdminDashboard from "./AdminDashboard";
 import { renderWithRouter } from "@/test/render-helpers";
-import { createSupabaseMock } from "@/test/supabase-mock";
 
-const navigateMock = vi.fn();
-const toastMock = vi.fn();
-const signOutMock = vi.fn();
-const useRoleMock = vi.fn();
-const supabaseMock = createSupabaseMock();
-
+const { navigateMock, toastMock, signOutMock, useRoleMock, supabaseMock } = vi.hoisted(() => ({
+  navigateMock: vi.fn(),
+  toastMock: vi.fn(),
+  signOutMock: vi.fn(),
+  useRoleMock: vi.fn(),
+  supabaseMock: (globalThis as any).__createSupabaseMock(),
+}));
 const typeValue = (element: HTMLElement, value: string) => {
   const input = element as HTMLInputElement;
   input.value = value;

@@ -2,10 +2,9 @@ import { render } from "@testing-library/react";
 import { act } from "react";
 import { vi } from "vitest";
 import { useAuth } from "./useAuth";
-import { createSupabaseMock } from "@/test/supabase-mock";
 
 const { supabaseMock } = vi.hoisted(() => ({
-  supabaseMock: createSupabaseMock(),
+  supabaseMock: (globalThis as any).__createSupabaseMock(),
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({

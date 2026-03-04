@@ -2,7 +2,6 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import Login from "./Login";
 import { renderWithRouter } from "@/test/render-helpers";
-import { createSupabaseMock } from "@/test/supabase-mock";
 
 const {
   navigateMock,
@@ -15,7 +14,7 @@ const {
   toastMock: vi.fn(),
   signInMock: vi.fn(),
   validateEmailMock: vi.fn(),
-  supabaseMock: createSupabaseMock(),
+  supabaseMock: (globalThis as any).__createSupabaseMock(),
 }));
 
 const typeValue = (element: HTMLElement, value: string) => {
