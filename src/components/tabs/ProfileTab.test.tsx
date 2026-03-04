@@ -1,11 +1,10 @@
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import ProfileTab from "./ProfileTab";
-import { createSupabaseMock } from "@/test/supabase-mock";
 
 const { toastMock, supabaseMock } = vi.hoisted(() => ({
   toastMock: vi.fn(),
-  supabaseMock: createSupabaseMock(),
+  supabaseMock: (globalThis as any).__createSupabaseMock(),
 }));
 
 const typeValue = (element: HTMLElement, value: string) => {

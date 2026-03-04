@@ -1,5 +1,8 @@
 import "@testing-library/jest-dom";
 import { vi } from "vitest";
+import { createSupabaseMock } from "@/test/supabase-mock";
+
+(globalThis as any).__createSupabaseMock = createSupabaseMock;
 
 Object.defineProperty(window, "matchMedia", {
   writable: true,

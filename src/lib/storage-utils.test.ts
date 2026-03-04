@@ -1,7 +1,9 @@
-import { createSupabaseMock } from "@/test/supabase-mock";
+import { vi } from "vitest";
 import { getAssetUrl, getPublicAssetUrl } from "./storage-utils";
 
-const supabaseMock = createSupabaseMock();
+const { supabaseMock } = vi.hoisted(() => ({
+  supabaseMock: (globalThis as any).__createSupabaseMock(),
+}));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: supabaseMock.supabase,

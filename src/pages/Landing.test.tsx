@@ -1,12 +1,11 @@
 import { vi } from "vitest";
 import Landing from "./Landing";
 import { renderWithRouter } from "@/test/render-helpers";
-import { createSupabaseMock } from "@/test/supabase-mock";
 
 const { navigateMock, useAuthMock, supabaseMock } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
   useAuthMock: vi.fn(),
-  supabaseMock: createSupabaseMock(),
+  supabaseMock: (globalThis as any).__createSupabaseMock(),
 }));
 
 vi.mock("@/hooks/useAuth", () => ({
