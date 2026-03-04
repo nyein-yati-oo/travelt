@@ -1,4 +1,3 @@
-import { render } from "@testing-library/react";
 import { Routes, Route } from "react-router-dom";
 import { vi } from "vitest";
 import ProtectedRoute from "./ProtectedRoute";

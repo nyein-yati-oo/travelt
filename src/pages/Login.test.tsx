@@ -1,4 +1,3 @@
-import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import Login from "./Login";
 import { renderWithRouter } from "@/test/render-helpers";

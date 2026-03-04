@@ -1,4 +1,3 @@
-import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import AdminDashboard from "./AdminDashboard";
 import { renderWithRouter } from "@/test/render-helpers";
@@ -87,7 +86,7 @@ describe("AdminDashboard", () => {
     });
   });
 
-  const openTab = async (view: ReturnType<typeof render>, tab: string, rowText: string) => {
+  const openTab = async (view: ReturnType<typeof renderWithRouter>, tab: string, rowText: string) => {
     if (tab !== "Countries") {
       clickElement(view.getByRole("tab", { name: new RegExp(tab, "i") }));
     }
