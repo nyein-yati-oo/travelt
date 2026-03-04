@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import AdminDashboard from "./AdminDashboard";
 import { renderWithRouter } from "@/test/render-helpers";
+import { clickElement, typeValue } from "@/test/dom-helpers";
 
 const { navigateMock, toastMock, signOutMock, useRoleMock, supabaseMock } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
@@ -9,16 +10,6 @@ const { navigateMock, toastMock, signOutMock, useRoleMock, supabaseMock } = vi.h
   useRoleMock: vi.fn(),
   supabaseMock: (globalThis as any).__createSupabaseMock(),
 }));
-const typeValue = (element: HTMLElement, value: string) => {
-  const input = element as HTMLInputElement;
-  input.value = value;
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  input.dispatchEvent(new Event("change", { bubbles: true }));
-};
-
-const clickElement = (element: HTMLElement) => {
-  element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-};
 
 const dataset = {
   countries: [{ id: "country-1", name: "Myanmar", country_image_url: "/myanmar.jpg" }],

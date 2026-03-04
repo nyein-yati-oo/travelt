@@ -1,11 +1,7 @@
 import { render } from "@testing-library/react";
 import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
-
-const clickElement = (element: HTMLElement) => {
-  element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-  element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-};
+import { clickElement } from "@/test/dom-helpers";
 
 const SelectHarness = () => {
   const [value, setValue] = useState("country-1");
@@ -30,9 +26,9 @@ describe("Select", () => {
     const trigger = view.getByRole("combobox");
     expect(trigger).toHaveTextContent("Myanmar");
 
-    clickElement(trigger);
+    clickElement(trigger, { pointerDown: true });
     const option = await view.findByText("Japan");
-    clickElement(option);
+    clickElement(option, { pointerDown: true });
 
     expect(trigger).toHaveTextContent("Japan");
   });
